@@ -1,0 +1,2 @@
+id,name,date,location,capacity,description,organizerName,organizerEmail,status
+1,Java Workshop,2027-01-15T18:00,Room 101,30,Intro to Java,Ryan,ryan@example.com,ACTIVE
