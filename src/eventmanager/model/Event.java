@@ -1,3 +1,4 @@
+package eventmanager.model;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,8 +10,11 @@ public class Event {
     private int capacity;
     private String description;
     private Organizer organizer;
+    private EventStatus status = EventStatus.ACTIVE;
     private List<Registration> registrations = new ArrayList<>();
+    private List<Registration> waitlist = new ArrayList<>();
 
+    // New events always start ACTIVE; use setStatus to cancel or reopen.
     public Event(int id, String name, String date, String location, int capacity, String description, Organizer organizer) {
         this.id = id;
         this.name = name;
@@ -51,6 +55,23 @@ public class Event {
     public void setDescription(String description) { this.description = description; }
     public Organizer getOrganizer() { return organizer; }
     public List<Registration> getRegistrations() { return registrations; }
+    public List<Registration> getWaitlist() { return waitlist; }
+    public void addToWaitlist(Registration registration) { waitlist.add(registration); }
+    public void removeFromWaitlist(Registration registration) { waitlist.remove(registration); }
+    public void promoteFromWaitlist() {
+        while (!waitlist.isEmpty() && !isFull()) {
+            Registration registration = waitlist.remove(0);
+            registration.setStatus(RegistrationStatus.REGISTERED);
+            registrations.add(registration);
+        }
+    }
+    public EventStatus getStatus() { return status; }
+    public void setStatus(EventStatus status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Event status can't be null.");
+        }
+        this.status = status;
+    }
 
     // Capacity can't drop below the people already registered.
     public void setCapacity(int capacity) {
