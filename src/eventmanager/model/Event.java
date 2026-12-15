@@ -1,6 +1,7 @@
 package eventmanager.model;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class Event {
     private int id;
@@ -33,11 +34,13 @@ public class Event {
         return capacity - registrations.size();
     }
 
+    // Matches name, location or date. Dates are stored as 2027-01-15T18:00,
+    // so a typed "2027-01-15 18:00" is matched by treating the space as 'T'.
     public boolean matches(String keyword) {
-        String k = keyword.toLowerCase();
-        return name.toLowerCase().contains(k)
-                || date.toLowerCase().contains(k)
-                || location.toLowerCase().contains(k);
+        String k = keyword == null ? "" : keyword.strip().toLowerCase(Locale.ROOT);
+        return name.toLowerCase(Locale.ROOT).contains(k)
+                || location.toLowerCase(Locale.ROOT).contains(k)
+                || date.toLowerCase(Locale.ROOT).contains(k.replace(' ', 't'));
     }
 
     public void addRegistration(Registration registration) { registrations.add(registration); }

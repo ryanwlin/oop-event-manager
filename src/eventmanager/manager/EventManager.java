@@ -20,8 +20,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class EventManager {
     private static final Path DATA_DIR = Path.of("data");
@@ -148,14 +148,13 @@ public class EventManager {
     public List<Attendee> getAttendees(int eventId) throws EventNotFoundException {
         return getEvent(eventId).getRegistrations().stream()
                 .map(Registration::getAttendee)
-                .toList();
+                .collect(Collectors.toList());
     }
 
     public List<Event> search(String keyword) {
-        String needle = keyword == null ? "" : keyword.strip().toLowerCase(Locale.ROOT);
         return activeEvents().stream()
-                .filter(e -> contains(e.getName(), needle) || contains(e.getLocation(), needle))
-                .toList();
+                .filter(e -> e.matches(keyword))
+                .collect(Collectors.toList());
     }
 
     public EventStats getEventStatistics(int eventId) throws EventNotFoundException {
@@ -183,7 +182,7 @@ public class EventManager {
     private List<Event> activeEvents() {
         return events.values().stream()
                 .filter(e -> e.getStatus() == EventStatus.ACTIVE)
-                .toList();
+                .collect(Collectors.toList());
     }
 
     private static Registration findRegistration(Event event, String email) {
@@ -198,10 +197,6 @@ public class EventManager {
             }
         }
         return null;
-    }
-
-    private static boolean contains(String text, String needle) {
-        return text != null && text.toLowerCase(Locale.ROOT).contains(needle);
     }
 
     private static void requireNotPast(Event event) throws PastEventException {

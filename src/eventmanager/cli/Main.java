@@ -6,7 +6,6 @@ import eventmanager.manager.EventStats;
 import eventmanager.manager.OverallStats;
 import eventmanager.model.Attendee;
 import eventmanager.model.Event;
-import eventmanager.model.EventStatus;
 import eventmanager.model.Organizer;
 import eventmanager.model.Registration;
 import eventmanager.model.RegistrationStatus;
@@ -14,9 +13,7 @@ import eventmanager.model.RegistrationStatus;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
@@ -167,16 +164,7 @@ public class Main {
 
     private void searchEvents() {
         String keyword = readRequired("Search by name, date, or location: ");
-        List<Event> results = new ArrayList<>(manager.search(keyword));
-        // EventManager searches name and location. Include date to satisfy the project requirement.
-        String needle = keyword.toLowerCase(Locale.ROOT);
-        for (Event event : manager.getAllEvents()) {
-            if (event.getStatus() == EventStatus.ACTIVE
-                    && event.getDate().toLowerCase(Locale.ROOT).contains(needle)
-                    && !results.contains(event)) {
-                results.add(event);
-            }
-        }
+        List<Event> results = manager.search(keyword);
         if (results.isEmpty()) {
             System.out.println("No results found.");
         } else {
